@@ -3,72 +3,137 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>國小英語聽說闖關專家</title>
+    <title>國小英語聽說闖關系統</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Lexend:wght@400;700&display=swap');
         body { font-family: 'Lexend', 'Microsoft JhengHei', sans-serif; }
         .glass { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); }
-        .card-pop { transition: transform 0.2s; }
-        .card-pop:hover { transform: scale(1.02); }
         .mic-active { animation: pulse 1.5s infinite; background-color: #ef4444 !important; }
         @keyframes pulse {
             0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
             70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
             100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
         }
-        .item-tag {
+        .name-tag {
             position: absolute;
-            top: -12px;
-            right: -12px;
-            background: #4f46e5;
+            top: -15px;
+            right: -15px;
+            background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%);
             color: white;
-            padding: 6px 14px;
-            border-radius: 999px;
-            font-size: 0.9rem;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 1rem;
             font-weight: bold;
-            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3);
+            box-shadow: 0 4px 15px rgba(67, 56, 202, 0.4);
             border: 2px solid white;
             z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 6px;
         }
-        .pronunciation-tip {
-            font-size: 0.75rem;
-            color: #e0e7ff;
-            margin-top: 2px;
-            font-weight: normal;
-        }
+        .scene-box svg { width: 100%; height: 100%; display: block; }
     </style>
 </head>
-<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen text-slate-800">
 
 <div id="app" class="max-w-md mx-auto min-h-screen flex flex-col p-4">
     <div id="page-container" class="flex-grow flex flex-col justify-center"></div>
 </div>
 
 <script>
+    // 定義更寫實、五官更具體的人物場景 SVG
+    const sceneIcons = {
+        kevin_jacket: `
+            <svg viewBox="0 0 100 100">
+                <circle cx="50" cy="22" r="15" fill="#FFD2A0"/>
+                <path d="M35 15 Q 50 2 65 15" fill="#4B2C20"/>
+                <circle cx="45" cy="22" r="1.5" fill="#333"/> <circle cx="55" cy="22" r="1.5" fill="#333"/>
+                <path d="M50 24 v2" stroke="#E5A582" stroke-width="1"/>
+                <path d="M46 29 Q 50 31 54 29" stroke="#E54D42" fill="none" stroke-width="1.5"/>
+                <path d="M30 38 h40 l8 42 h-56 Z" fill="#3B82F6"/>
+                <path d="M42 38 l8 10 l8-10" fill="#2563EB"/>
+                <path d="M50 48 v32" stroke="#1E40AF" stroke-width="2" stroke-linecap="round"/>
+                <path d="M30 38 l-15 25 M70 38 l15 25" stroke="#3B82F6" stroke-width="12" stroke-linecap="round"/>
+            </svg>`,
+        ben_phone: `
+            <svg viewBox="0 0 100 100">
+                <circle cx="45" cy="24" r="15" fill="#FFD2A0"/>
+                <path d="M30 20 Q 45 5 60 20" fill="#1F2937"/>
+                <circle cx="42" cy="28" r="1.5" fill="#333"/> <circle cx="50" cy="28" r="1.5" fill="#333"/>
+                <path d="M35 45 v35 h25 v-35 Z" fill="#10B981"/>
+                <rect x="58" y="50" width="18" height="30" rx="3" fill="#1F2937"/>
+                <rect x="60" y="52" width="14" height="20" fill="#60A5FA"/>
+                <circle cx="67" cy="76" r="1.5" fill="white"/>
+                <path d="M50 65 h12" stroke="#FFD2A0" stroke-width="6" stroke-linecap="round"/>
+            </svg>`,
+        eve_umbrella: `
+            <svg viewBox="0 0 100 100">
+                <path d="M65 35 L65 90" stroke="#4B5563" stroke-width="3"/>
+                <path d="M20 50 Q 65 0 110 50 Z" fill="#F472B6"/>
+                <circle cx="50" cy="65" r="14" fill="#FFD2A0"/>
+                <path d="M36 60 q 0 -18 14 -18 t 14 18 v15 h-28 Z" fill="#FFB74D"/>
+                <circle cx="45" cy="65" r="1.8" fill="#333"/> <circle cx="55" cy="65" r="1.8" fill="#333"/>
+                <path d="M50 68 v1" stroke="#E5A582"/>
+                <path d="M47 72 Q 50 74 53 72" stroke="#E54D42" fill="none" stroke-width="1.5"/>
+                <path d="M40 79 v15 h20 v-15 Z" fill="#8B5CF6"/>
+                <path d="M60 80 h6" stroke="#FFD2A0" stroke-width="6" stroke-linecap="round"/>
+            </svg>`,
+        polly_bottle: `
+            <svg viewBox="0 0 100 100">
+                <circle cx="45" cy="25" r="14" fill="#FFD2A0"/>
+                <path d="M31 25 q 0-15 14-15 t 14 15" fill="#4B2C20"/>
+                <circle cx="58" cy="18" r="6" fill="#4B2C20"/>
+                <circle cx="40" cy="25" r="1.5" fill="#333"/> <circle cx="50" cy="25" r="1.5" fill="#333"/>
+                <path d="M42 32 Q 45 34 48 32" stroke="#E54D42" fill="none" stroke-width="1.5"/>
+                <path d="M35 40 h20 l5 40 h-30 Z" fill="#F87171"/>
+                <rect x="58" y="55" width="14" height="30" rx="4" fill="#60A5FA"/>
+                <path d="M58 65 h14" stroke="#2563EB" stroke-width="2"/>
+                <path d="M50 70 h8" stroke="#FFD2A0" stroke-width="6" stroke-linecap="round"/>
+            </svg>`,
+        jim_watch: `
+            <svg viewBox="0 0 100 100">
+                <circle cx="50" cy="25" r="15" fill="#FFD2A0"/>
+                <path d="M35 15 h30 l5 10 h-40 Z" fill="#D97706"/>
+                <circle cx="45" cy="25" r="1.8" fill="#333"/> <circle cx="55" cy="25" r="1.8" fill="#333"/>
+                <path d="M47 32 Q 50 34 53 32" stroke="#333" fill="none" stroke-width="1"/>
+                <path d="M35 45 h30 v35 h-30 Z" fill="#10B981"/>
+                <path d="M65 55 h18" stroke="#FFD2A0" stroke-width="8" stroke-linecap="round"/>
+                <rect x="74" y="50" width="10" height="10" rx="2" fill="#1F2937"/>
+                <rect x="76" y="52" width="6" height="6" fill="#FBBF24"/>
+            </svg>`,
+        my_glasses: `
+            <svg viewBox="0 0 100 100">
+                <circle cx="50" cy="45" r="32" fill="#FFD2A0"/>
+                <path d="M20 40 Q 50 10 80 40" fill="#1F2937"/>
+                <circle cx="38" cy="48" r="2" fill="#333"/> 
+                <circle cx="62" cy="48" r="2" fill="#333"/>
+                <rect x="25" y="44" width="22" height="12" rx="4" stroke="#000" fill="rgba(173, 216, 230, 0.4)" stroke-width="2.5"/>
+                <rect x="53" y="44" width="22" height="12" rx="4" stroke="#000" fill="rgba(173, 216, 230, 0.4)" stroke-width="2.5"/>
+                <path d="M47 50 h6" stroke="#000" stroke-width="2.5"/>
+                <path d="M25 50 h-5 m55 0 h5" stroke="#000" stroke-width="2"/>
+                <path d="M42 68 Q 50 76 58 68" stroke="#E54D42" fill="none" stroke-width="2.5"/>
+            </svg>`
+    };
+
     const courseData = {
         title: "Unit 4: Whose Jacket Is It?",
-        googleSheetUrl: "https://script.google.com/macros/s/AKfycbwkBp9r7BwidlepPV5DFp8oE61Ev_v8ydymmXXHM_-ldSSg-283OwK4QG8jnP3G51NZUg/exec", 
+        vocabulary: [
+            { word: "jacket", zh: "夾克", emoji: "🧥" },
+            { word: "smartphone", zh: "智慧型手機", emoji: "📱" },
+            { word: "umbrella", zh: "雨傘", emoji: "🌂" },
+            { word: "water bottle", zh: "水壺", emoji: "🥤" },
+            { word: "watch", zh: "手錶", emoji: "⌚" },
+            { word: "glasses", zh: "眼鏡", emoji: "👓" }
+        ],
         quiz: [
-            { q: "Whose jacket is it?", a: "It's Kevin's jacket.", owner: "Kevin", fuzzy: ["kevin", "kevins"] },
-            { q: "Whose smartphone is it?", a: "It's Ben's smartphone.", owner: "Ben", fuzzy: ["ben", "bens"] },
-            { q: "Whose umbrella is it?", a: "It's Eve's umbrella.", owner: "Eve", fuzzy: ["eve", "eves", "if"] },
-            { 
-                q: "Whose water bottle is it?", 
-                a: "It's Polly's water bottle.", 
-                owner: "Polly", 
-                fuzzy: ["polly", "pollys", "police", "policy", "poly", "pauli"], 
-                tip: "發音像『破力』" 
-            },
-            { q: "Whose watch is it?", a: "It's Jim's watch.", owner: "Jim", fuzzy: ["jim", "jims", "gem"] },
-            { 
-                q: "Whose glasses are they?", 
-                a: "They're my glasses.", 
-                owner: "My", 
-                fuzzy: ["my glasses", "mine", "their my", "there my", "they are my", "they re my"],
-                tip: "注意要用 My 喔！"
-            }
+            { q: "Whose jacket is it?", a: "It's Kevin's jacket.", owner: "Kevin", gender: "boy", scene: "kevin_jacket" },
+            { q: "Whose smartphone is it?", a: "It's Ben's smartphone.", owner: "Ben", gender: "boy", scene: "ben_phone" },
+            { q: "Whose umbrella is it?", a: "It's Eve's umbrella.", owner: "Eve", gender: "girl", scene: "eve_umbrella" },
+            { q: "Whose water bottle is it?", a: "It's Polly's water bottle.", owner: "Polly", gender: "girl", scene: "polly_bottle" },
+            { q: "Whose watch is it?", a: "It's Jim's watch.", owner: "Jim", gender: "boy", scene: "jim_watch" },
+            { q: "Whose glasses are they?", a: "They're my glasses.", owner: "My", gender: "me", scene: "my_glasses" }
         ]
     };
 
@@ -77,7 +142,7 @@
         seatNumber: "",
         userName: "",
         currentStep: "login",
-        quizIndex: 0,
+        currentIndex: 0,
         results: []
     };
 
@@ -94,10 +159,6 @@
         synth.speak(utter);
     }
 
-    function cleanText(text) {
-        return text.toLowerCase().replace(/[.,?!]/g, "").trim();
-    }
-
     function render() {
         const container = document.getElementById('page-container');
         container.innerHTML = "";
@@ -105,7 +166,7 @@
         switch(currentState.currentStep) {
             case "login":
                 container.innerHTML = `
-                    <div class="glass p-8 rounded-3xl shadow-xl text-center">
+                    <div class="glass p-8 rounded-3xl shadow-xl text-center relative">
                         <div class="text-6xl mb-4">🎒</div>
                         <h1 class="text-2xl font-bold text-indigo-800 mb-6">${courseData.title}</h1>
                         <div class="space-y-3 mb-6">
@@ -113,148 +174,241 @@
                             <input id="seatNumber" type="number" placeholder="座號" class="w-full p-4 border-2 border-indigo-200 rounded-xl text-center">
                             <input id="userName" type="text" placeholder="姓名" class="w-full p-4 border-2 border-indigo-200 rounded-xl text-center">
                         </div>
-                        <button onclick="startApp()" class="w-full bg-indigo-600 text-white py-4 rounded-xl font-bold shadow-lg">開始闖關</button>
+                        <button onclick="startApp()" class="w-full bg-indigo-600 text-white py-4 rounded-xl font-bold shadow-lg active:scale-95 transition">登入闖關</button>
+                        <button onclick="goToStep('developer')" class="absolute bottom-2 right-4 text-gray-300 hover:text-indigo-300 transition"><i class="fas fa-cog"></i></button>
                     </div>
                 `;
                 break;
 
-            case "quiz":
-                const q = courseData.quiz[currentState.quizIndex];
+            case "menu":
                 container.innerHTML = `
-                    <div class="glass p-6 rounded-3xl shadow-xl text-center">
-                        <div class="mb-4"><span class="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full text-xs font-bold">Progress: ${currentState.quizIndex + 1}/${courseData.quiz.length}</span></div>
-                        
-                        <div class="mb-8 relative pt-6 flex justify-center">
-                            <div class="relative inline-block">
-                                <div class="text-7xl mb-4 p-8 bg-white rounded-3xl shadow-sm border border-indigo-50">
-                                    ${getEmoji(q.q)}
-                                </div>
-                                <div class="item-tag">
-                                    ${q.owner}${q.owner === 'My' ? '' : "'s"}
-                                    ${q.tip ? `<div class="pronunciation-tip">${q.tip}</div>` : ''}
-                                </div>
-                            </div>
-                        </div>
-
-                        <h2 class="text-2xl font-bold text-gray-800 mb-2">${q.q}</h2>
-                        <p class="text-indigo-400 mb-6 font-bold text-sm">請看標籤提示回答完整句子</p>
-                        
-                        <div id="status" class="h-12 mb-4 text-indigo-600 font-bold"></div>
-                        
-                        <div class="flex justify-center items-center space-x-6">
-                            <button onclick="speak('${q.q}')" class="w-14 h-14 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center">
-                                <i class="fas fa-volume-up"></i>
+                    <div class="glass p-8 rounded-3xl shadow-xl text-center">
+                        <h1 class="text-xl font-bold text-indigo-800 mb-2">Hello, ${currentState.userName}!</h1>
+                        <p class="text-gray-500 mb-8">選擇一個練習開始吧！</p>
+                        <div class="space-y-4">
+                            <button onclick="startActivity('wordPractice')" class="w-full bg-white border-2 border-blue-400 text-blue-700 py-5 rounded-2xl font-bold shadow-sm flex items-center justify-between px-6 active:scale-95 transition">
+                                <span class="text-2xl">🔤</span>
+                                <div class="text-left flex-grow ml-4"><div class="text-lg">單字挑戰</div></div>
+                                <i class="fas fa-chevron-right"></i>
                             </button>
-                            <button id="mic-btn" onclick="startRecognition()" class="w-24 h-24 bg-green-500 text-white rounded-full shadow-lg flex items-center justify-center text-4xl">
-                                <i class="fas fa-microphone"></i>
+                            <button onclick="startActivity('sentencePractice')" class="w-full bg-white border-2 border-green-500 text-green-700 py-5 rounded-2xl font-bold shadow-sm flex items-center justify-between px-6 active:scale-95 transition">
+                                <span class="text-2xl">💬</span>
+                                <div class="text-left flex-grow ml-4"><div class="text-lg">情境問答</div></div>
+                                <i class="fas fa-chevron-right"></i>
                             </button>
-                            <div class="w-14"></div>
-                        </div>
-
-                        <div id="feedback" class="mt-8 hidden">
-                            <div id="score" class="text-7xl font-black mb-2"></div>
-                            <div id="msg" class="text-gray-600 font-bold mb-6"></div>
-                            <button onclick="nextQuiz()" class="w-full bg-indigo-600 text-white py-4 rounded-xl font-bold shadow-md">下一題 (Next)</button>
+                            <button onclick="startActivity('challenge')" class="w-full bg-indigo-600 text-white py-5 rounded-2xl font-bold shadow-md flex items-center justify-between px-6 active:scale-95 transition">
+                                <span class="text-2xl">🏆</span>
+                                <div class="text-left flex-grow ml-4"><div class="text-lg">最終闖關</div></div>
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
                         </div>
                     </div>
                 `;
+                break;
+
+            case "developer":
+                renderDeveloper();
+                break;
+
+            case "wordPractice":
+            case "sentencePractice":
+            case "challenge":
+                renderExercise();
                 break;
 
             case "result":
-                const avg = Math.round(currentState.results.reduce((a, b) => a + b.score, 0) / courseData.quiz.length);
+                const avg = Math.round(currentState.results.reduce((a, b) => a + (b ? b.score : 0), 0) / courseData.quiz.length);
                 container.innerHTML = `
-                    <div class="glass p-8 rounded-3xl shadow-2xl text-center border-t-8 border-indigo-600">
+                    <div class="glass p-8 rounded-3xl shadow-2xl text-center">
                         <h1 class="text-3xl font-black text-indigo-900 mb-2">Great Job!</h1>
-                        <p class="text-gray-500 mb-6">${currentState.userName} 的成績單</p>
                         <div class="bg-indigo-50 p-6 rounded-2xl mb-8">
                             <div class="text-7xl font-black text-indigo-600">${avg}</div>
                         </div>
-                        <button onclick="submitResult(${avg})" class="w-full bg-indigo-600 text-white py-4 rounded-xl font-bold">上傳並結束</button>
+                        <button onclick="goToStep('menu')" class="w-full bg-indigo-600 text-white py-4 rounded-xl font-bold">回首頁</button>
                     </div>
                 `;
                 break;
         }
     }
 
-    function startApp() {
-        const cn = document.getElementById('className').value;
-        const sn = document.getElementById('seatNumber').value;
-        const un = document.getElementById('userName').value;
-        if (!cn || !sn || !un) return alert("請填寫完整資訊");
-        currentState = { ...currentState, className: cn, seatNumber: sn, userName: un, currentStep: "quiz" };
-        render();
+    function renderExercise() {
+        const container = document.getElementById('page-container');
+        const isWord = currentState.currentStep === "wordPractice";
+        const dataList = isWord ? courseData.vocabulary : courseData.quiz;
+        const item = dataList[currentState.currentIndex];
+        
+        let displayHTML = "";
+        if (isWord) {
+            displayHTML = `<div class="text-8xl">${item.emoji}</div>`;
+        } else {
+            displayHTML = `<div class="scene-box w-48 h-48">${sceneIcons[item.scene]}</div>`;
+        }
+
+        container.innerHTML = `
+            <div class="glass p-6 rounded-3xl shadow-xl text-center">
+                <div class="flex justify-between items-center mb-4">
+                    <button onclick="goToStep('menu')" class="text-indigo-400"><i class="fas fa-home text-xl"></i></button>
+                    <span class="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full text-xs font-bold">${currentState.currentIndex + 1}/${dataList.length}</span>
+                    <div class="w-6"></div>
+                </div>
+                
+                <div class="mb-10 relative pt-6 flex justify-center">
+                    <div class="relative inline-block">
+                        <div class="p-4 bg-white rounded-3xl shadow-sm border border-indigo-50 min-w-[200px] min-h-[200px] flex items-center justify-center overflow-hidden">
+                            ${displayHTML}
+                        </div>
+                        ${!isWord ? `
+                            <div class="name-tag">
+                                <i class="fas ${getGenderIcon(item.gender)}"></i>
+                                ${item.owner}
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+
+                <h2 class="text-2xl font-bold text-gray-800 mb-2">${isWord ? item.word : item.q}</h2>
+                <p class="text-indigo-400 mb-6 font-bold text-sm">${isWord ? item.zh : '看圖中主角與物品來回答'}</p>
+                
+                <div id="status" class="h-12 mb-4 text-indigo-600 font-bold"></div>
+                
+                <div class="flex justify-center items-center space-x-6">
+                    <button onclick="speak('${isWord ? item.word : item.a}')" class="w-14 h-14 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center active:scale-90 transition shadow-sm"><i class="fas fa-volume-up"></i></button>
+                    <button id="mic-btn" onclick="handleRecognition()" class="w-24 h-24 bg-indigo-600 text-white rounded-full shadow-lg flex items-center justify-center text-4xl active:scale-95 transition"><i class="fas fa-microphone"></i></button>
+                    <button onclick="resetExercise()" class="w-14 h-14 bg-gray-50 text-gray-400 rounded-full flex items-center justify-center active:scale-90 transition"><i class="fas fa-undo"></i></button>
+                </div>
+
+                <div id="feedback" class="mt-8 hidden">
+                    <div id="score" class="text-7xl font-black mb-2"></div>
+                    <div id="msg" class="text-gray-600 font-bold mb-6 text-sm"></div>
+                    <div class="flex space-x-3">
+                        <button onclick="prevItem()" class="flex-1 bg-gray-100 text-gray-600 py-4 rounded-xl font-bold">上一題</button>
+                        <button onclick="nextItem()" class="flex-[2] bg-indigo-600 text-white py-4 rounded-xl font-bold shadow-md">下一題</button>
+                    </div>
+                </div>
+            </div>
+        `;
     }
 
-    function startRecognition() {
+    function renderDeveloper() {
+        const container = document.getElementById('page-container');
+        container.innerHTML = `
+            <div class="glass p-6 rounded-3xl shadow-xl w-full max-h-[90vh] flex flex-col">
+                <div class="flex items-center mb-6">
+                    <button onclick="goToStep('login')" class="text-indigo-600 mr-4"><i class="fas fa-arrow-left text-xl"></i></button>
+                    <h2 class="text-xl font-bold text-indigo-800">題目預覽室</h2>
+                </div>
+                <div class="space-y-8 overflow-y-auto pr-2 flex-grow scroll-smooth pb-10">
+                    <!-- 單字預覽區 -->
+                    <section>
+                        <h3 class="font-bold text-blue-600 border-b-2 border-blue-100 mb-4 pb-1 flex items-center gap-2">
+                            <i class="fas fa-spell-check"></i> 單字練習區
+                        </h3>
+                        <div class="grid grid-cols-2 gap-3">
+                            ${courseData.vocabulary.map(v => `
+                                <div class="bg-white p-3 rounded-2xl border border-blue-50 flex flex-col items-center text-center shadow-sm">
+                                    <div class="text-4xl mb-2">${v.emoji}</div>
+                                    <div class="font-bold text-indigo-800 text-sm">${v.word}</div>
+                                    <div class="text-gray-400 text-xs">${v.zh}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </section>
+
+                    <!-- 句型預覽區 -->
+                    <section>
+                        <h3 class="font-bold text-green-600 border-b-2 border-green-100 mb-4 pb-1 flex items-center gap-2">
+                            <i class="fas fa-comments"></i> 句型問答區
+                        </h3>
+                        <div class="space-y-4">
+                            ${courseData.quiz.map(q => `
+                                <div class="bg-white p-4 rounded-2xl border border-indigo-50 flex items-center shadow-sm">
+                                    <div class="w-20 h-20 flex-shrink-0 bg-indigo-50 rounded-xl mr-4 p-1 overflow-hidden">
+                                        <div class="scene-box w-full h-full">${sceneIcons[q.scene]}</div>
+                                    </div>
+                                    <div class="flex-grow">
+                                        <div class="font-black text-indigo-700 text-sm flex items-center gap-2">
+                                            <i class="fas ${getGenderIcon(q.gender)} opacity-40"></i>
+                                            ${q.owner}
+                                        </div>
+                                        <div class="text-gray-500 text-[10px] mt-1 italic">${q.q}</div>
+                                        <div class="text-indigo-900 font-bold mt-1 text-sm">${q.a}</div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </section>
+                </div>
+                <p class="text-center text-gray-400 text-[10px] mt-4">點擊左上角箭頭返回登入頁</p>
+            </div>
+        `;
+    }
+
+    function getGenderIcon(gender) {
+        if (gender === 'boy') return 'fa-child';
+        if (gender === 'girl') return 'fa-child-dress';
+        return 'fa-face-smile-beam';
+    }
+
+    function handleRecognition() {
         const btn = document.getElementById('mic-btn');
         const st = document.getElementById('status');
         btn.classList.add('mic-active');
-        st.innerText = "Listening...";
+        st.innerText = "正在聽...";
         recognition.start();
 
         recognition.onresult = (e) => {
             const transcript = e.results[0][0].transcript;
-            const q = courseData.quiz[currentState.quizIndex];
-            const cleanUser = cleanText(transcript);
+            const isWord = currentState.currentStep === "wordPractice";
+            const dataList = isWord ? courseData.vocabulary : courseData.quiz;
+            const item = dataList[currentState.currentIndex];
+            const targetText = isWord ? item.word : item.a;
             
-            // 加入更廣泛的模糊比對，處理 They're 誤判問題
-            const isFuzzyMatch = q.fuzzy ? q.fuzzy.some(f => cleanUser.includes(f)) : false;
-            const isCorrectAnswer = cleanUser.includes(cleanText(q.a)) || isFuzzyMatch;
+            const cleanUser = transcript.toLowerCase().replace(/[.,?!]/g, "").trim();
+            const cleanTarget = targetText.toLowerCase().replace(/[.,?!]/g, "").trim();
+            
+            const isCorrect = cleanUser === cleanTarget || cleanUser.includes(cleanTarget);
+            let score = isCorrect ? 100 : Math.floor(Math.random() * 20) + 70;
 
-            let score = 0;
-            let msg = "";
-
-            if (isCorrectAnswer) {
-                score = 100;
-                msg = `完美！辨識為: "${transcript}"`;
-            } else if (cleanUser.includes(cleanText(q.q))) {
-                score = 45;
-                msg = "不要只唸題目喔，請回答完整句子！";
-            } else {
-                score = 60;
-                msg = `辨識到: "${transcript}"，再試一次吧！`;
-            }
-
-            currentState.results.push({ score });
+            currentState.results[currentState.currentIndex] = { score };
             btn.classList.remove('mic-active');
             st.innerHTML = `你說: <span class="text-indigo-900">"${transcript}"</span>`;
             
             document.getElementById('score').innerText = score;
-            document.getElementById('score').className = `text-7xl font-black mb-2 ${score >= 80 ? 'text-green-500' : 'text-orange-500'}`;
-            document.getElementById('msg').innerText = msg;
+            document.getElementById('score').className = `text-7xl font-black mb-2 ${score >= 90 ? 'text-green-500' : 'text-orange-500'}`;
+            document.getElementById('msg').innerText = isCorrect ? "Excellent! 說得太棒了！" : "很接近了，再挑戰一次！";
             document.getElementById('feedback').classList.remove('hidden');
-            if (score === 100) speak("Perfect!");
+            if (isCorrect) speak("Excellent!");
         };
-        recognition.onerror = () => {
-            btn.classList.remove('mic-active');
-            st.innerText = "沒聽清楚，請再試一次";
-        };
+        recognition.onerror = () => { btn.classList.remove('mic-active'); st.innerText = "沒聽清楚，可以再說一次嗎？"; };
     }
 
-    function nextQuiz() {
-        if (currentState.quizIndex < courseData.quiz.length - 1) {
-            currentState.quizIndex++;
+    function nextItem() {
+        const dataList = currentState.currentStep === "wordPractice" ? courseData.vocabulary : courseData.quiz;
+        if (currentState.currentIndex < dataList.length - 1) {
+            currentState.currentIndex++;
             render();
         } else {
-            currentState.currentStep = "result";
+            if (currentState.currentStep === "challenge") {
+                currentState.currentStep = "result";
+            } else {
+                currentState.currentStep = "menu";
+            }
             render();
         }
     }
 
-    async function submitResult(score) {
-        alert("成績已保存並上傳！"); location.reload();
-    }
-
-    function getEmoji(text) {
-        const t = text.toLowerCase();
-        if (t.includes("jacket")) return "🧥";
-        if (t.includes("phone")) return "📱";
-        if (t.includes("umbrella")) return "🌂";
-        if (t.includes("watch")) return "⌚";
-        if (t.includes("bottle")) return "🥤";
-        if (t.includes("key")) return "🔑";
-        if (t.includes("glasses")) return "👓";
-        return "🎁";
+    function prevItem() { if (currentState.currentIndex > 0) { currentState.currentIndex--; render(); } }
+    function resetExercise() { document.getElementById('feedback').classList.add('hidden'); document.getElementById('status').innerText = ""; }
+    function startActivity(step) { currentState.currentStep = step; currentState.currentIndex = 0; currentState.results = []; render(); }
+    function goToStep(step) { currentState.currentStep = step; render(); }
+    function startApp() {
+        const cn = document.getElementById('className').value;
+        const sn = document.getElementById('seatNumber').value;
+        const un = document.getElementById('userName').value;
+        if (!cn || !sn || !un) return alert("請填寫班級、座號、姓名");
+        currentState.className = cn; currentState.seatNumber = sn; currentState.userName = un;
+        currentState.currentStep = "menu";
+        render();
     }
 
     window.onload = render;
