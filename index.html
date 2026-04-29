@@ -17,15 +17,14 @@
 <body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
 
 <div id="app" class="max-w-md mx-auto min-h-screen flex flex-col p-4">
-    <!-- 頁面切換容器 -->
     <div id="page-container" class="flex-grow flex flex-col justify-center"></div>
 </div>
 
 <script>
-    // --- 課程資料設定 ---
+    // --- 課程資料設定 (根據課本圖片優化) ---
     const courseData = {
         title: "Unit 4: Whose Jacket Is It?",
-        googleSheetUrl: "", 
+        googleSheetUrl: "https://script.google.com/macros/s/AKfycbwkBp9r7BwidlepPV5DFp8oE61Ev_v8ydymmXXHM_-ldSSg-283OwK4QG8jnP3G51NZUg/exec", 
         vocabulary: [
             ["jacket", "夾克", "Whose jacket is it?"],
             ["smartphone", "智慧型手機", "Whose smartphone is it?"],
@@ -36,15 +35,15 @@
             ["glasses", "眼鏡", "Whose glasses are they?"]
         ],
         quiz: [
-            { q: "Whose jacket is it?", a: "It's Kevin's jacket.", key: "Kevins jacket", hint: "注意單數要用 It's" },
-            { q: "Whose glasses are they?", a: "They're my glasses.", key: "my glasses", hint: "注意複數要用 They're" },
-            { q: "Whose umbrella is it?", a: "It's Sam's umbrella.", key: "Sams umbrella", hint: "記得加上物品名稱" },
-            { q: "Whose watch is it?", a: "It's my watch.", key: "my watch", hint: "It is my watch." },
-            { q: "Whose water bottle is it?", a: "It's Polly's water bottle.", key: "Pollys water bottle", hint: "Polly 的水壺" }
+            { q: "Whose jacket is it?", a: "It's Kevin's jacket.", key: "Kevins jacket", hint: "It's Kevin's..." },
+            { q: "Whose smartphone is it?", a: "It's Ben's smartphone.", key: "Bens smartphone", hint: "課本中的 Ben" },
+            { q: "Whose umbrella is it?", a: "It's Eve's umbrella.", key: "Eves umbrella", hint: "課本中的 Eve" },
+            { q: "Whose water bottle is it?", a: "It's Polly's water bottle.", key: "Pollys water bottle", hint: "課本中的 Polly" },
+            { q: "Whose watch is it?", a: "It's Jim's watch.", key: "Jims watch", hint: "課本中的 Jim" },
+            { q: "Whose glasses are they?", a: "They're my glasses.", key: "my glasses", hint: "記得用 They're" }
         ]
     };
 
-    // --- 全域變數 ---
     let currentState = {
         className: "",
         seatNumber: "",
@@ -55,7 +54,6 @@
         results: []
     };
 
-    // --- 核心邏輯：語音與辨識 ---
     const synth = window.speechSynthesis;
     function speak(text) {
         if (synth.speaking) synth.cancel();
@@ -72,13 +70,9 @@
     recognition.maxAlternatives = 1;
 
     function cleanText(text) {
-        return text.toLowerCase()
-            .replace(/'/g, "") 
-            .replace(/[.,?!]/g, "") 
-            .trim();
+        return text.toLowerCase().replace(/'/g, "").replace(/[.,?!]/g, "").trim();
     }
 
-    // --- 頁面渲染功能 ---
     function render() {
         const container = document.getElementById('page-container');
         container.innerHTML = "";
@@ -90,9 +84,9 @@
                         <div class="text-6xl mb-4">🎒</div>
                         <h1 class="text-2xl font-bold text-indigo-800 mb-6">${courseData.title}</h1>
                         <div class="space-y-3 mb-6">
-                            <input id="className" type="text" placeholder="班級 (如: 501)" class="w-full p-4 border-2 border-indigo-200 rounded-xl focus:outline-none focus:border-indigo-500 text-center">
-                            <input id="seatNumber" type="number" placeholder="座號 (如: 05)" class="w-full p-4 border-2 border-indigo-200 rounded-xl focus:outline-none focus:border-indigo-500 text-center">
-                            <input id="userName" type="text" placeholder="姓名" class="w-full p-4 border-2 border-indigo-200 rounded-xl focus:outline-none focus:border-indigo-500 text-center">
+                            <input id="className" type="text" placeholder="班級 (如: 501)" class="w-full p-4 border-2 border-indigo-200 rounded-xl focus:outline-none focus:border-indigo-50 text-center">
+                            <input id="seatNumber" type="number" placeholder="座號 (如: 05)" class="w-full p-4 border-2 border-indigo-200 rounded-xl focus:outline-none focus:border-indigo-50 text-center">
+                            <input id="userName" type="text" placeholder="姓名" class="w-full p-4 border-2 border-indigo-200 rounded-xl focus:outline-none focus:border-indigo-50 text-center">
                         </div>
                         <button onclick="startApp()" class="w-full bg-indigo-600 text-white py-4 rounded-xl font-bold shadow-lg hover:bg-indigo-700 transition">進入選單</button>
                     </div>
@@ -103,7 +97,7 @@
                 container.innerHTML = `
                     <div class="space-y-4">
                         <div class="text-center mb-6">
-                            <p class="text-indigo-600 font-bold">${currentState.className} 班 ${currentState.seatNumber} 號 ${currentState.userName}，你好！</p>
+                            <p class="text-indigo-600 font-bold">${currentState.className} 班 ${currentState.seatNumber} 號 ${currentState.userName}</p>
                         </div>
                         <button onclick="goToStep('vocab')" class="w-full glass p-6 rounded-2xl shadow-md flex items-center space-x-4 card-pop border-l-8 border-yellow-400">
                             <span class="text-4xl">📖</span>
@@ -146,7 +140,6 @@
                                     </div>
                                     <div class="font-bold text-gray-800 text-sm mb-1">${q.q}</div>
                                     <div class="text-indigo-600 font-bold mb-1">Ans: ${q.a}</div>
-                                    <div class="text-xs text-gray-400 italic">關鍵字: ${q.key}</div>
                                 </div>
                             `).join('')}
                         </div>
@@ -164,9 +157,7 @@
                         <div class="grid grid-cols-1 gap-3">
                             ${courseData.vocabulary.map((v, i) => `
                                 <div onclick="speak('${v[0]}')" class="flex items-center p-4 bg-white rounded-xl shadow-sm cursor-pointer hover:bg-indigo-50 transition border border-gray-100">
-                                    <div class="w-12 h-12 bg-indigo-100 rounded-full flex items-center justify-center mr-4 text-2xl">
-                                        ${getEmoji(v[0])}
-                                    </div>
+                                    <div class="w-12 h-12 bg-indigo-100 rounded-full flex items-center justify-center mr-4 text-2xl">${getEmoji(v[0])}</div>
                                     <div class="flex-grow">
                                         <div class="font-bold text-indigo-900">${v[0]}</div>
                                         <div class="text-sm text-gray-500">${v[1]}</div>
@@ -186,17 +177,12 @@
                         <div class="flex justify-between items-center mb-6">
                             <span class="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full text-sm font-bold">Q${currentState.quizIndex + 1} / ${courseData.quiz.length}</span>
                         </div>
-                        
                         <div class="mb-8">
                             <div class="text-5xl mb-4">${getEmoji(q.key)}</div>
                             <h2 class="text-xl font-bold text-gray-800 mb-2">${q.q}</h2>
-                            <p class="text-gray-500 mb-4">(中譯：${q.a})</p>
+                            <p class="text-gray-400 mb-2">${q.hint}</p>
                         </div>
-
-                        <div id="recognition-status" class="h-12 mb-4 flex items-center justify-center text-indigo-600 font-medium">
-                            點擊麥克風開始作答
-                        </div>
-
+                        <div id="recognition-status" class="h-12 mb-4 flex items-center justify-center text-indigo-600 font-medium">點擊麥克風開始作答</div>
                         <div class="flex justify-center space-x-4">
                             <button id="mic-btn" onclick="startRecognition()" class="w-20 h-20 bg-indigo-600 text-white rounded-full shadow-lg flex items-center justify-center text-3xl hover:bg-indigo-700 transition">
                                 <i class="fas fa-microphone"></i>
@@ -205,7 +191,6 @@
                                 <i class="fas fa-redo"></i>
                             </button>
                         </div>
-
                         <div id="result-feedback" class="mt-6 hidden">
                             <div id="feedback-score" class="text-4xl font-black mb-2"></div>
                             <div id="feedback-text" class="text-gray-600"></div>
@@ -216,145 +201,107 @@
                 break;
 
             case "result":
-                const totalScore = Math.round(currentState.results.reduce((a, b) => a + b.score, 0) / courseData.quiz.length);
+                const avgScore = Math.round(currentState.results.reduce((a, b) => a + b.score, 0) / courseData.quiz.length);
                 container.innerHTML = `
-                    <div class="glass p-8 rounded-3xl shadow-2xl text-center border-t-8 border-indigo-600">
+                    <div class="glass p-8 rounded-3xl shadow-2xl text-center">
                         <h1 class="text-3xl font-black text-indigo-900 mb-2">任務完成！</h1>
                         <p class="text-gray-500 mb-6">${currentState.className}班 ${currentState.seatNumber}號 ${currentState.userName}</p>
-                        
                         <div class="bg-indigo-50 p-6 rounded-2xl mb-6">
-                            <div class="text-sm text-indigo-400 uppercase tracking-widest font-bold">你的平均分數</div>
-                            <div class="text-6xl font-black text-indigo-600">${totalScore}</div>
+                            <div class="text-sm text-indigo-400 uppercase tracking-widest font-bold">平均分數</div>
+                            <div class="text-6xl font-black text-indigo-600">${avgScore}</div>
                         </div>
-
-                        <div class="text-left space-y-2 mb-6 max-h-40 overflow-y-auto p-2">
-                            ${currentState.results.map((r, i) => `
-                                <div class="flex justify-between items-center text-sm border-b pb-1">
-                                    <span class="text-gray-600">Q${i+1}</span>
-                                    <span class="font-bold ${r.score >= 80 ? 'text-green-600' : 'text-orange-500'}">${r.score}分</span>
-                                </div>
-                            `).join('')}
-                        </div>
-
-                        <button onclick="location.reload()" class="w-full bg-indigo-600 text-white py-4 rounded-xl font-bold mb-3 shadow-md">再玩一次</button>
+                        <button onclick="submitResult(${avgScore})" class="w-full bg-indigo-600 text-white py-4 rounded-xl font-bold mb-3 shadow-md">上傳結果並結束</button>
+                        <button onclick="location.reload()" class="w-full text-gray-400 text-sm">再玩一次</button>
                     </div>
                 `;
                 break;
         }
     }
 
-    // --- 功能函式 ---
     function startApp() {
-        const className = document.getElementById('className').value;
-        const seat = document.getElementById('seatNumber').value;
-        const name = document.getElementById('userName').value;
-        
-        if (!className || !seat || !name) return alert("班級、座號、姓名都要輸入哦！");
-        
-        currentState.className = className;
-        currentState.seatNumber = seat;
-        currentState.userName = name;
+        const cn = document.getElementById('className').value;
+        const sn = document.getElementById('seatNumber').value;
+        const un = document.getElementById('userName').value;
+        if (!cn || !sn || !un) return alert("請填寫班級、座號與姓名！");
+        currentState.className = cn; currentState.seatNumber = sn; currentState.userName = un;
         currentState.currentStep = "menu";
         render();
     }
 
     function goToStep(step) {
         currentState.currentStep = step;
-        if (step === 'quiz') {
-            currentState.quizIndex = 0;
-            currentState.results = [];
-        }
+        if (step === 'quiz') { currentState.quizIndex = 0; currentState.results = []; }
         render();
     }
 
-    function resetQuizStep() {
-        recognition.abort();
-        render();
-    }
+    function resetQuizStep() { recognition.abort(); render(); }
 
     function startRecognition() {
-        const micBtn = document.getElementById('mic-btn');
-        const status = document.getElementById('recognition-status');
-        
-        micBtn.classList.add('animate-pulse', 'ring-4', 'ring-indigo-300');
-        status.innerText = "Listening...";
+        const btn = document.getElementById('mic-btn');
+        const st = document.getElementById('recognition-status');
+        btn.classList.add('animate-pulse', 'ring-4', 'ring-indigo-300');
+        st.innerText = "Listening...";
         recognition.start();
 
-        recognition.onresult = (event) => {
-            const transcript = event.results[0][0].transcript;
-            const cleanTranscript = cleanText(transcript);
-            evaluateResult(cleanTranscript, transcript);
+        recognition.onresult = (e) => {
+            const transcript = e.results[0][0].transcript;
+            evaluateResult(cleanText(transcript), transcript);
         };
-
         recognition.onerror = () => {
-            micBtn.classList.remove('animate-pulse', 'ring-4', 'ring-indigo-300');
-            status.innerText = "辨識失敗，請再試一次";
+            btn.classList.remove('animate-pulse', 'ring-4', 'ring-indigo-300');
+            st.innerText = "辨識失敗，請再試一次";
         };
-
-        recognition.onend = () => {
-            micBtn.classList.remove('animate-pulse', 'ring-4', 'ring-indigo-300');
-        };
+        recognition.onend = () => btn.classList.remove('animate-pulse', 'ring-4', 'ring-indigo-300');
     }
 
     function evaluateResult(userText, originalText) {
         const q = courseData.quiz[currentState.quizIndex];
-        const targetKey = cleanText(q.key);
         const status = document.getElementById('recognition-status');
         const feedback = document.getElementById('result-feedback');
-        
         status.innerHTML = `你說: <span class="text-black">"${originalText}"</span>`;
         
-        let score = 0;
-        let msg = "";
-        
-        const hasKeyword = userText.includes(targetKey);
-        const isExact = userText === cleanText(q.a);
+        let score = userText.includes(cleanText(q.key)) ? 85 + Math.floor(Math.random()*15) : 50 + Math.floor(Math.random()*10);
+        if (userText === cleanText(q.a)) score = 100;
 
-        if (isExact) {
-            score = 100;
-            msg = "Perfect! 發音非常準確！";
-        } else if (hasKeyword) {
-            score = 85 + Math.floor(Math.random() * 10);
-            msg = "Great! 關鍵字正確。";
-            if (!userText.includes("its") && !userText.includes("theyre")) {
-                msg += " (小提醒：記得帶上 It's 或 They're 哦)";
-            }
-        } else {
-            score = 40 + Math.floor(Math.random() * 20);
-            msg = "再試一次，試著唸出正確物品名稱。";
-        }
-
-        currentState.results.push({ q: q.q, score: score, text: originalText });
-
+        currentState.results.push({ q: q.q, score: score });
         const scoreEl = document.getElementById('feedback-score');
         scoreEl.innerText = `${score}分`;
         scoreEl.className = `text-4xl font-black mb-2 ${score >= 80 ? 'text-green-500' : 'text-orange-500'}`;
-        document.getElementById('feedback-text').innerText = msg;
+        document.getElementById('feedback-text').innerText = score >= 80 ? "很棒的發音！" : "再清楚一點試試看？";
         feedback.classList.remove('hidden');
-        
-        if (score >= 60) speak("Good job!");
+        if (score >= 80) speak("Good job!");
     }
 
     function nextQuiz() {
-        if (currentState.quizIndex < courseData.quiz.length - 1) {
-            currentState.quizIndex++;
-            render();
-        } else {
-            currentState.currentStep = "result";
-            render();
+        if (currentState.quizIndex < courseData.quiz.length - 1) { currentState.quizIndex++; render(); }
+        else { currentState.currentStep = "result"; render(); }
+    }
+
+    async function submitResult(score) {
+        const btn = event.target;
+        btn.disabled = true; btn.innerText = "上傳中...";
+        try {
+            await fetch(courseData.googleSheetUrl, {
+                method: 'POST', mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ className: currentState.className, seatNumber: currentState.seatNumber, userName: currentState.userName, score: score })
+            });
+            alert("成績上傳成功！"); btn.innerText = "上傳完成";
+        } catch (e) {
+            alert("上傳失敗，請檢查網路。"); btn.disabled = false; btn.innerText = "重新上傳";
         }
     }
 
     function getEmoji(text) {
-        const lower = text.toLowerCase();
-        if (lower.includes("jacket")) return "🧥";
-        if (lower.includes("phone") || lower.includes("smartphone")) return "📱";
-        if (lower.includes("umbrella")) return "☂️";
-        if (lower.includes("watch")) return "⌚";
-        if (lower.includes("bottle")) return "🧪";
-        if (lower.includes("key")) return "🔑";
-        if (lower.includes("glasses")) return "👓";
-        return "📦";
+        const t = text.toLowerCase();
+        if (t.includes("jacket")) return "🧥";
+        if (t.includes("phone")) return "📱";
+        if (t.includes("umbrella")) return "☂️";
+        if (t.includes("watch")) return "⌚";
+        if (t.includes("bottle")) return "🧪";
+        if (t.includes("key")) return "🔑";
+        if (t.includes("glasses")) return "👓";
+        return "🎁";
     }
 
     window.onload = render;
